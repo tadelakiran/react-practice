@@ -3,7 +3,7 @@ import React, { useState } from "react";
 function CharacterCounter() {
   const [text, setText] = useState("");
 
-  const maxLength = 200;
+  const maxLength =400 ;
   const remaining = maxLength - text.length;
   const isExceeded = text.length > maxLength;
 
