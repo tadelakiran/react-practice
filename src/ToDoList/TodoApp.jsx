@@ -1,62 +1,101 @@
-import React, {  useState } from 'react'
+import React, { useState } from 'react'
 
 function TodoApp() {
+    const [todos , setTodos] = useState([]);
+    const [text , setText] = useState("");
+    const [complete , setCompleted] = useState(false);
+    const addTask = ()=>{
+      if(text.trim()){
+        setTodos([...todos , {id:Date.now() , task : text , completed : complete}]);
+        alert("Task Successfully added");
+      }
+      setText("");
+    }
 
-    const [task , setTask] = useState("");
-    const [todos , setTodos]= useState([]);
-    const [filter, setFilter] = useState("all");
-    const addTask=()=>{
-        if(task.trim() === "") return;
-        const newTodo = {
-            id : Date.now(),
-            text:task,
-            completed:false
-        }
+    const deleteTask = (id)=>{
+        setTodos(todos.filter((todo)=> todo.id !== id));
+    }
 
-        setTodos([...todos , newTodo]);
-    };
+  return (
+  <div className="min-h-screen bg-gradient-to-r from-[#36D1DC] to-[#5B86E5] flex items-center justify-center p-4">
+    <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-6">
+      <h2 className="text-3xl font-bold text-center mb-6 text-gray-800">
+        Todo List
+      </h2>
 
-    const deleteTask=(id)=>{
-        setTodos(todos.filter((todo)=>todo.id !== id));
-    };
-    const toggleComplete = (id) =>{
-        setTodos(todos.map((todo)=>{
-            todo.id == id ? {...todos , completed: !todo.completed} : todo
-        }))
-    };
-     const filteredTodos = todos.filter((todo) => {
-    if (filter === "active") return !todo.completed;
-    if (filter === "completed") return todo.completed;
-    return true;
-  });
+      {/* Input Section */}
+      <div className="flex gap-2 mb-6">
+        <input
+          type="text"
+          placeholder="Add a task..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className="flex-1 px-4 py-3 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-400"
+        />
 
-  return ( 
-    <div className='min-h-screen bg-gray-100 flex justify-center items-start p-8'>
-      <div className='w-full max-w-md bg-white p-6 rounded-xl shadow-lg'>
-        <h1 className='text-2xl font-bold text-center pb-6'>Todo App</h1>
-        <div className='flex gap-5 mb-5'>
-            <input type="text" name="" id="" placeholder='Enter Your Task...'
-            className='flex-1 border-none p-2 rounded' />
-             <button
-            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700"
-          >
-            Add
-          </button>
-        </div>
-        <div className='flex justify-center gap-3'>
-            <button 
-            onClick={()=>setFilter("all")}
-            className={`px-3 py-1 rounded hover:cursor-pointer${filter === "all" ? "bg-blue-500 text-white" : "bg-grey-200"}`}>
-                All</button>
-            <button onClick={()=>setFilter("active")}
-                className={`px-3 py-1 rounded hover:cursor-pointer ${filter === "active" ? "bg-blue-500" : "bg-grey-200"}`}>Active</button>
-            <button
-            className={`px-3 py-1 rounded hover:cursor-pointer${filter === "completed" ? "bg-blue-500 text-white" : "bg-grey-200"}`}
-            onClick={()=>setFilter("completed")}>Completed</button>
-        </div>
+        <button
+          onClick={addTask}
+          className="bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-xl transition"
+        >
+          Add
+        </button>
       </div>
+
+      {/* Todo List */}
+      <ul className="space-y-3 max-h-80 overflow-y-auto">
+        {todos.map((todo) => (
+          <li
+            key={todo.id}
+            className="flex items-center justify-between bg-gray-100 px-4 py-3 rounded-xl shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={todo.completed}
+                onChange={() => {
+                  setTodos(
+                    todos.map((item) =>
+                      item.id === todo.id
+                        ? {
+                            ...item,
+                            completed: !item.completed,
+                          }
+                        : item
+                    )
+                  );
+                }}
+                className="w-5 h-5 cursor-pointer"
+              />
+
+              <span
+                className={
+                  todo.completed
+                    ? "line-through text-gray-400"
+                    : "text-gray-800"
+                }
+              >
+                {todo.task}
+              </span>
+            </div>
+
+            <button
+              onClick={()=>deleteTask(todo.id)}
+              className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition"
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {todos.length === 0 && (
+        <p className="text-center text-gray-500 mt-4">
+          No tasks added yet.
+        </p>
+      )}
     </div>
-  )
+  </div>
+);
 }
 
-export default TodoApp;
+export default TodoApp
